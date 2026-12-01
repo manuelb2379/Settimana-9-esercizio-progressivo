@@ -5,7 +5,7 @@ const MyFooter = () => {
         <footer className='bg-dark text-light py-3 mt-4'>
             <Container className='text-center'>
                 <p className='mb-0'>
-                    EPICODE - © {new Date().getFullYear()} 
+                    <strong>EPICODE</strong> - Copyright {new Date().getFullYear()} 
                 </p>
             </Container>
         </footer>

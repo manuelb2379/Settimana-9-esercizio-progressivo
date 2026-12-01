@@ -37,7 +37,7 @@ class BookList extends Component {
           <ButtonGroup>
             <Button
               variant={
-                this.state.ordine === "titolo" ? "primary" : "outline-primary"
+                this.state.ordine === "titolo" ? "dark" : "outline-dark"
               } // pieno se è quello attivo
               onClick={() => this.setState({ ordine: "titolo" })}
             >
@@ -46,8 +46,8 @@ class BookList extends Component {
             <Button
               variant={
                 this.state.ordine === "prezzoAsc"
-                  ? "primary"
-                  : "outline-primary"
+                  ? "dark"
+                  : "outline-dark"
               }
               onClick={() => this.setState({ ordine: "prezzoAsc" })}
             >
@@ -56,8 +56,8 @@ class BookList extends Component {
             <Button
               variant={
                 this.state.ordine === "prezzoDesc"
-                  ? "primary"
-                  : "outline-primary"
+                  ? "dark"
+                  : "outline-dark"
               }
               onClick={() => this.setState({ ordine: "prezzoDesc" })}
             >
