@@ -8,6 +8,7 @@ import {
   ButtonGroup,
 } from "react-bootstrap";
 import fantasy from "../data/fantasy.json";
+import SearchBar from "./SearchBar";
 
 /* formatta i numeri come prezzi in euro all'italiana */
 const euro = new Intl.NumberFormat("it-IT", {
@@ -19,6 +20,16 @@ const euro = new Intl.NumberFormat("it-IT", {
 class BookList extends Component {
   state = {
     ordine: "nessuno", // all'avvio i libri restano nell'ordine del json
+    ricerca: "",
+    prezzoMax: "tutti",
+  };
+
+  handleChangeRicerca = (testo) => {
+    this.setState({ ricerca: testo });
+  };
+
+  handleChangePrezzo = (prezzo) => {
+    this.setState({ prezzoMax: prezzo });
   };
   /* RENDER FATTO DA FABIO MOLTO PIÙ COMPATTO
   
@@ -54,7 +65,17 @@ class BookList extends Component {
 } */
 
   render() {
-    const libriOrdinati = [...fantasy]; // copia, sort modificherebbe l'array originale
+    const testoCercato = this.state.ricerca.toLowerCase(); // minuscolo per ignorare le maiuscole
+
+    const libriFiltrati = fantasy.filter((libro) => {
+      const titoloOk = libro.title.toLowerCase().includes(testoCercato);
+      const prezzoOk =
+        this.state.prezzoMax === "tutti" ||
+        libro.price <= Number(this.state.prezzoMax); // il value della select è una stringa
+      return titoloOk && prezzoOk;
+    });
+
+    const libriOrdinati = [...libriFiltrati]; // copia, sort modificherebbe l'array originale
 
     if (this.state.ordine === "titolo") {
       libriOrdinati.sort((a, b) => a.title.localeCompare(b.title));
@@ -65,21 +86,23 @@ class BookList extends Component {
     }
     return (
       <Container className="mb-4">
+        <SearchBar
+          ricerca={this.state.ricerca}
+          prezzoMax={this.state.prezzoMax}
+          onChangeRicerca={this.handleChangeRicerca}
+          onChangePrezzo={this.handleChangePrezzo}
+        />
         <div className="d-flex justify-content-start mb-4">
           <ButtonGroup>
             <Button
-              variant={
-                this.state.ordine === "titolo" ? "dark" : "outline-dark"
-              } // pieno se è quello attivo
+              variant={this.state.ordine === "titolo" ? "dark" : "outline-dark"} // pieno se è quello attivo
               onClick={() => this.setState({ ordine: "titolo" })}
             >
               Titolo
             </Button>
             <Button
               variant={
-                this.state.ordine === "prezzoAsc"
-                  ? "dark"
-                  : "outline-dark"
+                this.state.ordine === "prezzoAsc" ? "dark" : "outline-dark"
               }
               onClick={() => this.setState({ ordine: "prezzoAsc" })}
             >
@@ -87,9 +110,7 @@ class BookList extends Component {
             </Button>
             <Button
               variant={
-                this.state.ordine === "prezzoDesc"
-                  ? "dark"
-                  : "outline-dark"
+                this.state.ordine === "prezzoDesc" ? "dark" : "outline-dark"
               }
               onClick={() => this.setState({ ordine: "prezzoDesc" })}
             >
@@ -97,6 +118,11 @@ class BookList extends Component {
             </Button>
           </ButtonGroup>
         </div>
+
+        <p className="text-muted">
+          {libriOrdinati.length}{" "}
+          {libriOrdinati.length === 1 ? "libro trovato" : "libri trovati"}
+        </p>
 
         <Row className="g-4">
           {libriOrdinati.map((libro) => (
