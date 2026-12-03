@@ -4,13 +4,13 @@ import { COMMENTS_URL, authHeaders } from '../config'
 import CommentList from './CommentList'
 import AddComment from './AddComment'
 
-
 /* modale con le recensioni del libro cliccato */
 class BookModal extends Component {
   state = {
     commenti: [], // all'avvio nessun commento
     caricamento: true, // si parte subito con la get
-    errore: '', // vuoto, nessun errore
+    errore: '', // errore della get
+    erroreElimina: '', // separato, così l'elenco resta visibile
   }
 
   /* chiede all'api i commenti di questo libro */
@@ -35,6 +35,30 @@ class BookModal extends Component {
       this.setState({ errore: errore.message, caricamento: false })
     }
   }
+  /* elimina il commento con questo id dopo la conferma */
+  eliminaCommento = async (idCommento) => {
+    if (!window.confirm('Vuoi eliminare questa recensione?')) return // annullato dall'utente
+
+    this.setState({ erroreElimina: '' })
+
+    try {
+      const risposta = await fetch(COMMENTS_URL + idCommento, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      })
+
+      if (risposta.status === 401) {
+        throw new Error('Puoi eliminare solo le tue recensioni, oppure il token è scaduto')
+      }
+      if (!risposta.ok) {
+        throw new Error('Errore durante la cancellazione della recensione')
+      }
+
+      this.caricaCommenti() // ricarica l'elenco senza il commento eliminato
+    } catch (errore) {
+      this.setState({ erroreElimina: errore.message })
+    }
+  }
 
   /* parte appena la modale compare */
   componentDidMount() {
@@ -43,12 +67,12 @@ class BookModal extends Component {
 
   render() {
     return (
+
       <Modal
-        show={true} // sempre aperta, booklist la crea solo quando c'è un libro
+        show={true} // sempre aperta, booklist la crea solo quando serve
         onHide={this.props.onChiudi} // x, tasto esc o click fuori chiudono la modale
-        size='lg'
         centered
-      >
+>
         <Modal.Header closeButton>
           <Modal.Title className='fs-5'>{this.props.libro.title}</Modal.Title>
         </Modal.Header>
@@ -66,8 +90,15 @@ class BookModal extends Component {
             <Alert variant='danger'>{this.state.errore}</Alert>
           )}
 
+          {this.state.erroreElimina && (
+            <Alert variant='warning'>{this.state.erroreElimina}</Alert>
+          )}
+
           {!this.state.caricamento && !this.state.errore && (
-            <CommentList commenti={this.state.commenti} />
+            <CommentList
+              commenti={this.state.commenti}
+              onElimina={this.eliminaCommento}
+            />
           )}
 
           <AddComment
