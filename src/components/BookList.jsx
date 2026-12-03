@@ -9,6 +9,7 @@ import {
 } from "react-bootstrap";
 import fantasy from "../data/fantasy.json";
 import SearchBar from "./SearchBar";
+import BookModal from "./BookModal";
 
 /* formatta i numeri come prezzi in euro all'italiana */
 const euro = new Intl.NumberFormat("it-IT", {
@@ -22,6 +23,7 @@ class BookList extends Component {
     ordine: "nessuno", // all'avvio i libri restano nell'ordine del json
     ricerca: "",
     prezzoMax: "tutti",
+    libroSelezionato: null,
   };
 
   handleChangeRicerca = (testo) => {
@@ -30,6 +32,16 @@ class BookList extends Component {
 
   handleChangePrezzo = (prezzo) => {
     this.setState({ prezzoMax: prezzo });
+  };
+
+  /* salva il libro cliccato, la modale si apre per lui */
+  handleSelezionaLibro = (libro) => {
+    this.setState({ libroSelezionato: libro });
+  };
+
+  /* nessun libro selezionato, la modale si chiude */
+  handleChiudiModale = () => {
+    this.setState({ libroSelezionato: null });
   };
 
   render() {
@@ -96,7 +108,11 @@ class BookList extends Component {
           {libriOrdinati.map((libro) => (
             <Col xs={12} md={6} lg={4} xl={3} key={libro.asin}>
               {" "}
-              <Card className="h-100">
+              <Card
+                className="h-100"
+                style={{ cursor: "pointer" }}
+                onClick={() => this.handleSelezionaLibro(libro)}
+              >
                 <Card.Img
                   variant="top"
                   src={libro.img}
@@ -113,6 +129,12 @@ class BookList extends Component {
             </Col>
           ))}
         </Row>
+        {this.state.libroSelezionato && (
+          <BookModal
+            libro={this.state.libroSelezionato}
+            onChiudi={this.handleChiudiModale}
+          />
+        )}
       </Container>
     );
   }
@@ -120,7 +142,7 @@ class BookList extends Component {
 
 export default BookList;
 
-  /* RENDER FATTO DA FABIO MOLTO PIÙ COMPATTO
+/* RENDER FATTO DA FABIO MOLTO PIÙ COMPATTO
   
   render(){
         let datiFiltrati = [...dati]
